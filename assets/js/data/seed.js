@@ -55,7 +55,7 @@ window.NAVA_SEED = {
     {
       id: 'slide-1',
       image: 'assets/img/hero-1.jpg',
-      art: 'assets/img/hero-art.jpg',
+      art: 'assets/img/cover-2.jpg',
       cover: 'assets/img/cover-1.jpg',
       kicker: 'تازه‌های نشر نوا',
       title: 'دیوان حافظ',
@@ -77,7 +77,7 @@ window.NAVA_SEED = {
     {
       id: 'slide-3',
       image: 'assets/img/hero-3.jpg',
-      art: 'assets/img/cover-3.jpg',
+      art: 'assets/img/cover-6.jpg',
       cover: 'assets/img/cover-3.jpg',
       kicker: 'میراث عرفان',
       title: 'مثنوی معنوی',

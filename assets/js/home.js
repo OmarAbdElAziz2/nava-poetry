@@ -30,7 +30,9 @@
         '<div class="slide' + (i === 0 ? ' on' : '') + '" data-slide="' + i + '">' +
           '<div class="slide-img" style="background-image:url(\'' + s.image + '\')"></div>' +
           '<div class="slide-inner">' +
-            '<img class="slide-cover" src="' + (s.cover || s.art) + '" alt="' + UI.esc(s.title) + '" loading="lazy">' +
+            '<a class="slide-cover" href="' + UI.esc(s.href) + '" aria-label="' + UI.esc(s.title) + '">' +
+              UI.cover({ title: s.title, poetName: '', image: s.cover || s.art, badge: '' }) +
+            '</a>' +
             '<div class="slide-copy">' +
               '<span class="slide-kicker">' + UI.esc(s.kicker) + '</span>' +
               '<h2 class="slide-title">' + UI.esc(s.title) + '</h2>' +

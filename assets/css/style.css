@@ -186,7 +186,13 @@ input, select, textarea { font-family: inherit; font-size: inherit; }
   border: 3px solid rgba(255, 255, 255, .12);
 }
 .slide-art { transform: rotate(3deg); }
-.slide-cover { transform: rotate(-4deg); }
+.slide-cover { display: block; transform: rotate(-4deg); flex: 0 0 auto; width: clamp(84px, 12vw, 152px); }
+.slide-cover .cover { box-shadow: 0 18px 40px rgba(0, 0, 0, .55); }
+.slide-cover .cover-inner { padding: 12px 10px 10px 14px; }
+.slide-cover .cover-title { font-size: 12px; line-height: 1.95; }
+.slide-cover .cover-author { font-size: 8px; }
+.slide-cover .cover-pub { display: none; }
+.slide-cover .cover-frame { inset: 6px 7px 6px 9px; }
 .carousel-nav {
   position: absolute; top: 50%; transform: translateY(-50%); z-index: 3;
   width: 34px; height: 34px; border-radius: 50%; border: 0;
