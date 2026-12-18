@@ -129,7 +129,7 @@ there is one copy of the content.
 
 ## Credit
 
-Every page carries `تصميم وتطوير Omar Abdelaziz` in the footer, linking to
+Every page carries `طراحی و توسعه Omar Abdelaziz` in the footer, linking to
 https://github.com/OmarAbdElAziz2 .
 
 ## Images

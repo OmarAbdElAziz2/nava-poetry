@@ -146,9 +146,11 @@
         '</div>' +
       '</div>' +
       '<div class="wrap footer-bottom">' +
-        '<span>© ' + esc(settings.brandFa) + ' — تمام حقوق محفوظ است.</span>' +
-        '<span>' + esc(settings.shipping.note) + '</span>' +
-        '<span class="footer-credit">تصميم وتطوير <a href="https://github.com/OmarAbdElAziz2" target="_blank" rel="noopener">Omar Abdelaziz</a></span>' +
+        '<div class="footer-bottom-row">' +
+          '<span>© ' + esc(settings.brandFa) + ' — تمام حقوق محفوظ است.</span>' +
+          '<span>' + esc(settings.shipping.note) + '</span>' +
+        '</div>' +
+        '<div class="footer-credit">طراحی و توسعه <a href="https://github.com/OmarAbdElAziz2" target="_blank" rel="noopener">Omar Abdelaziz</a></div>' +
       '</div>';
   }
 
