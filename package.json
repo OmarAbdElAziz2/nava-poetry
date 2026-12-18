@@ -1,0 +1,11 @@
+{
+  "name": "nava-poetry",
+  "version": "1.0.0",
+  "private": true,
+  "description": "NAVA — Persian poetry publisher and bookshop. Static front end (GitHub Pages) + Express/Mongoose API in server/.",
+  "scripts": {
+    "serve": "python3 -m http.server 8080",
+    "api": "cd server && npm start",
+    "seed": "cd server && npm run seed"
+  }
+}
