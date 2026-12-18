@@ -39,7 +39,9 @@
               '<p class="slide-sub">' + UI.esc(s.subtitle) + '</p>' +
               '<a class="slide-cta" href="' + UI.esc(s.href) + '">مشاهده و خرید · ' + API.money(s.price) + '</a>' +
             '</div>' +
-            '<img class="slide-art" src="' + s.image + '" alt="" aria-hidden="true">' +
+            '<a class="slide-art" href="' + UI.esc(s.artHref || s.href) + '" aria-label="' + UI.esc(s.artTitle || s.title) + '">' +
+              UI.cover({ title: s.artTitle || s.title, poetName: '', image: s.art, badge: '' }) +
+            '</a>' +
           '</div>' +
         '</div>';
     }).join('') +
