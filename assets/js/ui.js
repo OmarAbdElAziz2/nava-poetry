@@ -152,7 +152,7 @@
           '<span>© ' + esc(settings.brandAr) + ' — جميع الحقوق محفوظة.</span>' +
           '<span>' + esc(settings.shipping.note) + '</span>' +
         '</div>' +
-        '<div class="footer-credit">تصميم وتطوير <a href="https://github.com/OmarAbdElAziz2" target="_blank" rel="noopener">عمر عبدالعزيز</a></div>' +
+        '<div class="footer-credit">تصميم وتطوير: عمر</div>' +
       '</div>';
   }
 
