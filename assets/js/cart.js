@@ -153,7 +153,7 @@
             '<p style="font-size:13px;color:var(--muted);margin:0">کد پیگیری سفارش</p>' +
             '<div class="code">' + UI.esc(order.code) + '</div>' +
             '<p style="font-size:12.5px;color:#4c4668;max-width:460px;margin:0 auto 18px">' +
-              'مبلغ ' + API.money(order.total) + ' — ' + UI.esc(order.payment) + '. سفارش در فهرست سفارش‌های مدیر ثبت شد و پس از تأیید، برای شما پیامک می‌شود.' +
+              'مبلغ ' + API.money(order.total) + ' — ' + UI.esc(order.payment) + '. سفارش برای بررسی به واحد فروش ارسال شد؛ پس از تأیید، برای هماهنگی ارسال با شما تماس می‌گیریم.' +
             '</p>' +
             '<a class="btn" href="index.html#books">ادامهٔ خرید</a>' +
             ' <a class="btn ghost" href="admin.html">دیدن سفارش در پنل مدیر</a>' +

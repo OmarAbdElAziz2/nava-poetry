@@ -120,7 +120,7 @@
       '<div class="wrap footer-grid">' +
         '<div class="footer-brand">' +
           '<span class="brand-mark light">' + esc(settings.brand) + '</span>' +
-          '<p>' + esc(settings.brandFa) + ' — ' + esc(settings.tagline) + '. از سال ' + esc(settings.since) + ' در تهران، کتاب‌های شعر و ادب پارسی را با تصحیح معتبر و چاپ تمیز منتشر می‌کنیم.</p>' +
+          '<p>از سال ' + esc(settings.since) + ' در تهران، کتاب‌های شعر و ادب پارسی را با تصحیح معتبر و چاپ تمیز منتشر می‌کنیم.</p>' +
           '<div class="socials footer-socials">' + socials + '</div>' +
         '</div>' +
         '<div class="footer-col">' +
@@ -148,6 +148,7 @@
       '<div class="wrap footer-bottom">' +
         '<span>© ' + esc(settings.brandFa) + ' — تمام حقوق محفوظ است.</span>' +
         '<span>' + esc(settings.shipping.note) + '</span>' +
+        '<span class="footer-credit">تصميم وتطوير <a href="https://github.com/OmarAbdElAziz2" target="_blank" rel="noopener">Omar Abdelaziz</a></span>' +
       '</div>';
   }
 

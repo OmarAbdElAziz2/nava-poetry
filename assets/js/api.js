@@ -2,8 +2,8 @@
    Every view reads through this object, exactly the way it would read a REST API.
    With NAVA_CONFIG.API_BASE set it calls the live Express router mounted at /api/nava;
    otherwise, or if any call fails, it answers from the seeded module in data/seed.js.
-   Orders, sessions and carts are persisted in localStorage so a visitor can use the
-   whole flow and see it again in the admin view. */
+   Content edited in the admin dashboard, orders, sessions and carts are persisted in
+   localStorage so a visitor can run the whole flow and see it again in the admin view. */
 (function () {
   'use strict';
 
@@ -14,7 +14,8 @@
     orders: 'nava.orders.v1',
     session: 'nava.session.v1',
     likes: 'nava.likes.v1',
-    seeded: 'nava.seeded.v1'
+    seeded: 'nava.seeded.v1',
+    content: 'nava.content.v1'
   };
 
   function read(key, fallback) {
@@ -45,6 +46,24 @@
   }
   orderSeed();
 
+  /* ---- editable content store (what the admin dashboard writes to) ---- */
+  function freshContent() {
+    return {
+      settings: clone(SEED.settings),
+      slides: clone(SEED.slides),
+      poets: clone(SEED.poets),
+      books: clone(SEED.books),
+      poemCategories: clone(SEED.poemCategories),
+      poems: clone(SEED.poems)
+    };
+  }
+  function content() {
+    var c = read(LS.content, null);
+    if (!c || !c.books) { c = freshContent(); write(LS.content, c); }
+    return c;
+  }
+  function saveContent(c) { write(LS.content, c); return c; }
+
   /* ---- remote call with graceful fallback ---- */
   function remote(path, options) {
     var base = (CFG.API_BASE || '').replace(/\/+$/, '');
@@ -70,13 +89,15 @@
     });
   }
 
-  /* ---- seed-backed queries ---- */
+  /* ---- lookups ---- */
   function poetBySlug(slug) {
-    for (var i = 0; i < SEED.poets.length; i++) if (SEED.poets[i].slug === slug) return SEED.poets[i];
+    var poets = content().poets;
+    for (var i = 0; i < poets.length; i++) if (poets[i].slug === slug) return poets[i];
     return null;
   }
   function bookBySlug(slug) {
-    for (var i = 0; i < SEED.books.length; i++) if (SEED.books[i].slug === slug) return SEED.books[i];
+    var books = content().books;
+    for (var i = 0; i < books.length; i++) if (books[i].slug === slug) return books[i];
     return null;
   }
   function enrichBook(b) {
@@ -84,18 +105,18 @@
     var p = poetBySlug(b.poetSlug);
     out.poetName = p ? p.name : '';
     out.poetFull = p ? p.full : '';
-    out.priceLabel = money(b.price);
-    out.oldPriceLabel = b.oldPrice ? money(b.oldPrice) : '';
+    out.priceLabel = money(Number(b.price) || 0);
+    out.oldPriceLabel = b.oldPrice ? money(Number(b.oldPrice)) : '';
     out.ratingLabel = fa(Number(b.rating).toFixed(1));
-    out.reviewsLabel = fa(b.reviews);
-    out.soldLabel = fa(b.sold);
-    out.pagesLabel = fa(b.pages) + ' صفحه';
-    out.yearLabel = fa(b.year);
+    out.reviewsLabel = fa(b.reviews || 0);
+    out.soldLabel = fa(b.sold || 0);
+    out.pagesLabel = fa(b.pages || 0) + ' صفحه';
+    out.yearLabel = fa(b.year || '');
     out.stockLabel = b.stock > 0 ? (fa(b.stock) + ' نسخه در انبار') : 'ناموجود';
     return out;
   }
   function localBooks(q) {
-    var list = SEED.books.slice();
+    var list = content().books.slice();
     q = q || {};
     if (q.poet) list = list.filter(function (b) { return b.poetSlug === q.poet; });
     if (q.q) {
@@ -108,13 +129,13 @@
     if (q.sort === 'price-asc') list.sort(function (a, b) { return a.price - b.price; });
     else if (q.sort === 'price-desc') list.sort(function (a, b) { return b.price - a.price; });
     else if (q.sort === 'rating') list.sort(function (a, b) { return b.rating - a.rating; });
-    else list.sort(function (a, b) { return (a.order || 99) - (b.order || 99); });
+    else list.sort(function (a, b) { return (a.order == null ? 99 : a.order) - (b.order == null ? 99 : b.order); });
     if (q.limit) list = list.slice(0, q.limit);
     return list.map(enrichBook);
   }
   function localPoems(q) {
     q = q || {};
-    var list = SEED.poems.slice();
+    var list = content().poems.slice();
     if (q.cat) list = list.filter(function (p) { return p.cat === q.cat; });
     if (q.poet) list = list.filter(function (p) { return p.poet === q.poet; });
     list.sort(function (a, b) { return a.date < b.date ? 1 : -1; });
@@ -128,12 +149,9 @@
     });
   }
   function localCategories() {
-    return SEED.poemCategories.slice().sort(function (a, b) { return a.order - b.order; }).map(function (c) {
+    return content().poemCategories.slice().sort(function (a, b) { return a.order - b.order; }).map(function (c) {
       var poems = localPoems({ cat: c.slug });
-      return {
-        slug: c.slug, name: c.name, desc: c.desc, count: poems.length,
-        poems: poems.slice(0, 9)
-      };
+      return { slug: c.slug, name: c.name, desc: c.desc, count: poems.length, poems: poems.slice(0, 9) };
     });
   }
 
@@ -143,7 +161,7 @@
     return raw.map(function (line) {
       var b = bookBySlug(line.slug);
       if (!b) return null;
-      return { slug: b.slug, title: b.title, price: b.price, qty: line.qty, image: b.image, accent: b.accent };
+      return { slug: b.slug, title: b.title, price: Number(b.price), qty: line.qty, image: b.image, accent: b.accent };
     }).filter(Boolean);
   }
   function saveCart(lines) {
@@ -152,16 +170,31 @@
     return lines;
   }
 
+  /* ---- admin mutations (local store; the live API would take the same shapes) ---- */
+  /* A book added in the dashboard goes to the front of the newest-books row. */
+  function firstOrder(list) {
+    var min = Infinity;
+    list.forEach(function (b) { if (Number(b.order) < min) min = Number(b.order); });
+    return isFinite(min) ? min - 1 : 1;
+  }
+  function slugify(text) {
+    return String(text || '')
+      .trim().toLowerCase()
+      .replace(/[\s\u200c]+/g, '-')
+      .replace(/[^a-z0-9\-]/g, '')
+      .replace(/-+/g, '-') || 'item-' + Math.floor(Math.random() * 9000 + 1000);
+  }
+
   var API = {
     /* ---------- catalogue ---------- */
     settings: function () {
-      return withFallback('/settings', {}, function () { return SEED.settings; });
+      return withFallback('/settings', {}, function () { return content().settings; });
     },
     slides: function () {
-      return withFallback('/slides', {}, function () { return SEED.slides; });
+      return withFallback('/slides', {}, function () { return content().slides; });
     },
     poets: function () {
-      return withFallback('/poets', {}, function () { return SEED.poets; });
+      return withFallback('/poets', {}, function () { return content().poets; });
     },
     books: function (q) {
       var qs = [];
@@ -194,6 +227,7 @@
     credits: function () { return delay(SEED.credits, 0); },
     money: money,
     fa: fa,
+    slugify: slugify,
 
     /* ---------- cart ---------- */
     cart: cart,
@@ -205,7 +239,7 @@
       else {
         var b = bookBySlug(slug);
         if (!b) return lines;
-        lines.push({ slug: b.slug, title: b.title, price: b.price, qty: qty || 1, image: b.image, accent: b.accent });
+        lines.push({ slug: b.slug, title: b.title, price: Number(b.price), qty: qty || 1, image: b.image, accent: b.accent });
       }
       return saveCart(lines);
     },
@@ -213,7 +247,7 @@
       var lines = cart().filter(function (l) { return l.slug !== slug; });
       if (qty > 0) {
         var b = bookBySlug(slug);
-        if (b) lines.push({ slug: b.slug, title: b.title, price: b.price, qty: qty, image: b.image, accent: b.accent });
+        if (b) lines.push({ slug: b.slug, title: b.title, price: Number(b.price), qty: qty, image: b.image, accent: b.accent });
       }
       return saveCart(lines);
     },
@@ -223,13 +257,14 @@
       var lines = cart();
       var count = 0, subtotal = 0;
       lines.forEach(function (l) { count += l.qty; subtotal += l.price * l.qty; });
-      var freeOver = (SEED.settings.shipping || {}).freeOver || 700000;
-      var shipCost = (SEED.settings.shipping || {}).cost || 45000;
-      var shipping = count === 0 ? 0 : (subtotal >= freeOver ? 0 : shipCost);
+      var shipping = content().settings.shipping || { cost: 45000, freeOver: 700000 };
+      var shipCost = Number(shipping.cost) || 0;
+      var freeOver = Number(shipping.freeOver) || 0;
+      var cost = count === 0 ? 0 : (subtotal >= freeOver ? 0 : shipCost);
       return {
-        count: count, subtotal: subtotal, shipping: shipping, total: subtotal + shipping,
-        subtotalLabel: money(subtotal), shippingLabel: shipping === 0 ? 'رایگان' : money(shipping),
-        totalLabel: money(subtotal + shipping), freeOverLabel: money(freeOver)
+        count: count, subtotal: subtotal, shipping: cost, total: subtotal + cost,
+        subtotalLabel: money(subtotal), shippingLabel: cost === 0 ? 'رایگان' : money(cost),
+        totalLabel: money(subtotal + cost), freeOverLabel: money(freeOver)
       };
     },
 
@@ -279,11 +314,53 @@
       return remote('/orders/' + encodeURIComponent(code) + '/status', {
         method: 'PATCH', token: token, body: { status: status }
       }).then(function (res) {
-        var orders = read(LS.orders, []);
-        orders = orders.map(function (o) { if (o.code === code) o.status = status; return o; });
+        var orders = read(LS.orders, []).map(function (o) { if (o.code === code) o.status = status; return o; });
         write(LS.orders, orders);
         return res || { code: code, status: status };
       });
+    },
+
+    /* ---------- admin content CRUD ---------- */
+    raw: function (entity) { return clone(content()[entity]); },
+    saveEntity: function (entity, obj) {
+      var c = content();
+      var list = c[entity];
+      if (!list) return Promise.reject(new Error('unknown entity: ' + entity));
+      var idField = entity === 'poems' ? 'id' : 'slug';
+      var isNew = !obj[idField] || !list.some(function (x) { return x[idField] === obj[idField]; });
+      var record = clone(obj);
+      if (isNew) {
+        if (!record[idField]) record[idField] = slugify(record.title || record.name || record.id);
+        if (entity === 'books' && !record.order) record.order = firstOrder(list);
+        list.push(record);
+      } else {
+        for (var i = 0; i < list.length; i++) {
+          if (list[i][idField] === record[idField]) { list[i] = Object.assign({}, list[i], record); break; }
+        }
+      }
+      saveContent(c);
+      document.dispatchEvent(new CustomEvent('nava:content'));
+      return delay(record, 30);
+    },
+    deleteEntity: function (entity, id) {
+      var c = content();
+      var idField = entity === 'poems' ? 'id' : 'slug';
+      c[entity] = c[entity].filter(function (x) { return x[idField] !== id; });
+      saveContent(c);
+      document.dispatchEvent(new CustomEvent('nava:content'));
+      return delay({ deleted: id }, 30);
+    },
+    saveSettings: function (patch) {
+      var c = content();
+      c.settings = Object.assign({}, c.settings, patch);
+      saveContent(c);
+      document.dispatchEvent(new CustomEvent('nava:content'));
+      return delay(c.settings, 30);
+    },
+    resetContent: function () {
+      saveContent(freshContent());
+      document.dispatchEvent(new CustomEvent('nava:content'));
+      return delay(true, 30);
     },
 
     /* ---------- auth ---------- */

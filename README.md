@@ -20,9 +20,20 @@ Node.js + Express + Mongoose backend in `server/`.
 | Customer | `demo@nava-pub.ir` | `Demo@1403` |
 | Admin | `admin@nava-pub.ir` | `Nava@1403` |
 
-The admin view lives at `/admin.html` and lists every order placed through the
-checkout, with customer details, items, totals, payment method and a status
-control.
+The admin dashboard lives at `/admin.html`:
+
+- **سفارش‌ها** — every order placed through the checkout, with customer details,
+  items, totals, payment method and a status control.
+- **کتاب‌ها / شاعران / دسته‌بندی اشعار / اشعار** — full create, edit and delete over the
+  content the site is built from, with field validation and a confirmation before
+  anything is deleted. A new book goes to the front of the newest-books row and the
+  public pages show it on their next load.
+- **تنظیمات سایت** — name, tagline, hero copy, address, phone, email, opening hours,
+  shipping cost and the free-shipping threshold. Saving re-renders the site chrome
+  immediately, and there is a "restore the original data" action.
+
+On the static demo those changes persist in the browser's `localStorage` under
+`nava.content.v1`; with `API_BASE` set the same actions go to the API.
 
 ## Pages
 
@@ -115,6 +126,11 @@ self-contained router with no import-time side effects, so a host can mount it a
 
 `server/seed.js` loads the same `assets/js/data/seed.js` module the browser uses, so
 there is one copy of the content.
+
+## Credit
+
+Every page carries `تصميم وتطوير Omar Abdelaziz` in the footer, linking to
+https://github.com/OmarAbdElAziz2 .
 
 ## Images
 

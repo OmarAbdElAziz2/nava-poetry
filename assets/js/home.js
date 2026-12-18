@@ -160,7 +160,7 @@
               return '<li><span class="line">' + UI.esc(p.lines[0]) + '</span><span class="poet">' + UI.esc(p.poetName) + '</span></li>';
             }).join('') +
           '</ul>' +
-          '<a class="cat-more" href="poems.html?cat=' + encodeURIComponent(c.slug) + '">همهٔ ' + UI.esc(c.name) + '‌ها ›</a>' +
+          '<a class="cat-more" href="poems.html?cat=' + encodeURIComponent(c.slug) + '">مشاهدهٔ همهٔ ' + UI.esc(c.name) + '‌ها</a>' +
         '</article>';
     }).join('');
   }
