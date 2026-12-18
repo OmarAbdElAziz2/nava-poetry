@@ -17,7 +17,7 @@
         '</div>' +
         '<div class="book-buy">' +
           '<span class="price">' + book.priceLabel + (book.oldPrice ? ' <del>' + book.oldPriceLabel + '</del>' : '') + '</span>' +
-          '<button class="add-btn" data-add="' + UI.esc(book.slug) + '">افزودن به سبد</button>' +
+          '<button class="add-btn" data-add="' + UI.esc(book.slug) + '">أضف إلى السلة</button>' +
         '</div>' +
       '</article>';
   }
@@ -37,7 +37,7 @@
               '<span class="slide-kicker">' + UI.esc(s.kicker) + '</span>' +
               '<h2 class="slide-title">' + UI.esc(s.title) + '</h2>' +
               '<p class="slide-sub">' + UI.esc(s.subtitle) + '</p>' +
-              '<a class="slide-cta" href="' + UI.esc(s.href) + '">مشاهده و خرید · ' + API.money(s.price) + '</a>' +
+              '<a class="slide-cta" href="' + UI.esc(s.href) + '">اطّلع واشترِ · ' + API.money(s.price) + '</a>' +
             '</div>' +
             '<a class="slide-art" href="' + UI.esc(s.artHref || s.href) + '" aria-label="' + UI.esc(s.artTitle || s.title) + '">' +
               UI.cover({ title: s.artTitle || s.title, poetName: '', image: s.art, badge: '' }) +
@@ -45,11 +45,11 @@
           '</div>' +
         '</div>';
     }).join('') +
-      '<button class="carousel-nav prev" data-slide-prev aria-label="قبلی">' + UI.icon('chevron') + '</button>' +
-      '<button class="carousel-nav next" data-slide-next aria-label="بعدی">' + UI.icon('chevron') + '</button>';
+      '<button class="carousel-nav prev" data-slide-prev aria-label="السابق">' + UI.icon('chevron') + '</button>' +
+      '<button class="carousel-nav next" data-slide-next aria-label="التالي">' + UI.icon('chevron') + '</button>';
 
     $('hero-dots').innerHTML = slides.map(function (s, i) {
-      return '<button class="' + (i === 0 ? 'on' : '') + '" data-slide-go="' + i + '" aria-label="اسلاید ' + (i + 1) + '"></button>';
+      return '<button class="' + (i === 0 ? 'on' : '') + '" data-slide-go="' + i + '" aria-label="الشريحة ' + (i + 1) + '"></button>';
     }).join('');
 
     host.querySelector('[data-slide-prev]').addEventListener('click', function () { goSlide(state.slide - 1, slides.length); });
@@ -73,7 +73,7 @@
   /* ---------- poets ---------- */
   function renderPoets(poets) {
     var host = $('poet-chips');
-    host.innerHTML = '<button class="chip on" data-poet="">همه شاعران</button>' +
+    host.innerHTML = '<button class="chip on" data-poet="">كل الشعراء</button>' +
       poets.map(function (p) {
         return '<button class="chip" data-poet="' + UI.esc(p.slug) + '">' + UI.esc(p.name) + '</button>';
       }).join('');
@@ -99,11 +99,11 @@
       state.bookPage = 0;
       renderBooks();
       var sub = $('books-sub');
-      if (q) sub.textContent = 'نتایج جست‌وجو برای «' + q + '» — ' + API.fa(books.length) + ' کتاب';
+      if (q) sub.textContent = 'نتائج البحث عن «' + q + '» — ' + API.num(books.length) + ' كتاب';
       else if (state.poet) {
         var chip = document.querySelector('.chip.on');
-        sub.textContent = 'کتاب‌های ' + (chip ? chip.textContent : '') + ' — ' + API.fa(books.length) + ' عنوان';
-      } else sub.textContent = 'تازه‌ترین چاپ‌های نشر نوا، با تصحیح معتبر و کاغذ تحریر';
+        sub.textContent = 'كتب ' + (chip ? chip.textContent : '') + ' — ' + API.num(books.length) + ' عنواناً';
+      } else sub.textContent = 'أحدث طبعات دار نوا، بتصحيح معتمد وورق تحرير';
       return books;
     });
   }
@@ -118,7 +118,7 @@
       var slice = state.books.slice(p * per, p * per + per);
       html += '<div class="books-page">' + slice.map(bookCard).join('') + '</div>';
     }
-    track.innerHTML = html || '<div class="empty-state">کتابی برای این فیلتر پیدا نشد.</div>';
+    track.innerHTML = html || '<div class="empty-state">لا يوجد كتاب يطابق هذا الاختيار.</div>';
     track.style.transform = 'translateX(' + (state.bookPage * 100) + '%)';
     $('books-dots').innerHTML = pages > 1 ? Array.apply(null, Array(pages)).map(function (_, i) {
       return '<button class="' + (i === state.bookPage ? 'on' : '') + '" data-book-page="' + i + '"></button>';
@@ -137,7 +137,7 @@
       var slug = add.getAttribute('data-add');
       API.addToCart(slug, 1);
       var book = state.books.filter(function (b) { return b.slug === slug; })[0];
-      UI.toast('«' + (book ? book.title : 'کتاب') + '» به سبد خرید اضافه شد');
+      UI.toast('«' + (book ? book.title : 'الكتاب') + '» أُضيف إلى سلة الشراء');
     });
     var resizeTimer;
     window.addEventListener('resize', function () {
@@ -153,14 +153,14 @@
         '<article class="cat-card">' +
           '<div class="cat-head">' +
             '<span class="cat-tab">' + UI.esc(c.name) + '</span>' +
-            '<span class="cat-title">' + UI.fa(c.count) + ' شعر</span>' +
+            '<span class="cat-title">' + UI.num(c.count) + ' بيتاً</span>' +
           '</div>' +
           '<ul class="cat-list">' +
             c.poems.slice(0, 9).map(function (p) {
               return '<li><span class="line">' + UI.esc(p.lines[0]) + '</span><span class="poet">' + UI.esc(p.poetName) + '</span></li>';
             }).join('') +
           '</ul>' +
-          '<a class="cat-more" href="poems.html?cat=' + encodeURIComponent(c.slug) + '">مشاهدهٔ همهٔ ' + UI.esc(c.name) + '‌ها</a>' +
+          '<a class="cat-more" href="poems.html?cat=' + encodeURIComponent(c.slug) + '">اطّلع على كل ' + UI.esc(c.name) + '</a>' +
         '</article>';
     }).join('');
   }
@@ -177,17 +177,17 @@
           '</div>' +
           '<p class="poem-lines">' + p.lines.map(function (l) { return '<span>' + UI.esc(l) + '</span>'; }).join('') + '</p>' +
           '<div class="poem-foot">' +
-            '<button class="poem-like' + (likes[p.id] ? ' on' : '') + '" data-like="' + p.id + '">' + UI.icon('heart') + '<span>' + UI.fa(p.likes + (likes[p.id] ? 1 : 0)) + '</span></button>' +
-            '<span>' + UI.esc(poetEra(p.poetSlug)) + '</span>' +
+            '<button class="poem-like' + (likes[p.id] ? ' on' : '') + '" data-like="' + p.id + '">' + UI.icon('heart') + '<span>' + UI.num(p.likes + (likes[p.id] ? 1 : 0)) + '</span></button>' +
+            '<span>ترجمة · ' + UI.esc(poetEra(p.poetSlug)) + '</span>' +
           '</div>' +
         '</article>';
     }).join('');
     $('poem-grid').innerHTML = cards +
       '<article class="poem-card more">' +
         '<span class="quote">' + UI.icon('quote') + '</span>' +
-        '<h3>بیش از هزار شعر</h3>' +
-        '<p>غزل، رباعی، مثنوی و قصیده از شاعران بزرگ پارسی</p>' +
-        '<a href="poems.html">ورود به گنجینهٔ اشعار</a>' +
+        '<h3>أكثر من ألف بيت</h3>' +
+        '<p>غزل ورباعي ومثنوي وقصيدة من كبار شعراء الفارسية</p>' +
+        '<a href="poems.html">ادخل إلى خزانة الأشعار</a>' +
       '</article>';
     $('poem-grid').addEventListener('click', function (e) {
       var b = e.target.closest('[data-like]');
@@ -196,7 +196,7 @@
       b.classList.toggle('on', on);
       var base = 0;
       for (var i = 0; i < poems.length; i++) if (poems[i].id === b.getAttribute('data-like')) base = poems[i].likes;
-      b.querySelector('span').textContent = API.fa(base + (on ? 1 : 0));
+      b.querySelector('span').textContent = API.num(base + (on ? 1 : 0));
     });
   }
   var eraCache = {};

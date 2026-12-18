@@ -32,11 +32,11 @@
   function delay(v, ms) {
     return new Promise(function (res) { setTimeout(function () { res(clone(v)); }, ms || 40); });
   }
-  function fa(n) {
-    return String(n).replace(/[0-9]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[d]; });
+  function num(n) {
+    return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; });
   }
   function money(n) {
-    return fa(String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '٬')) + ' تومان';
+    return num(String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '٬')) + ' تومان';
   }
   function orderSeed() {
     if (!read(LS.seeded, false)) {
@@ -107,12 +107,12 @@
     out.poetFull = p ? p.full : '';
     out.priceLabel = money(Number(b.price) || 0);
     out.oldPriceLabel = b.oldPrice ? money(Number(b.oldPrice)) : '';
-    out.ratingLabel = fa(Number(b.rating).toFixed(1));
-    out.reviewsLabel = fa(b.reviews || 0);
-    out.soldLabel = fa(b.sold || 0);
-    out.pagesLabel = fa(b.pages || 0) + ' صفحه';
-    out.yearLabel = fa(b.year || '');
-    out.stockLabel = b.stock > 0 ? (fa(b.stock) + ' نسخه در انبار') : 'ناموجود';
+    out.ratingLabel = num(Number(b.rating).toFixed(1));
+    out.reviewsLabel = num(b.reviews || 0);
+    out.soldLabel = num(b.sold || 0);
+    out.pagesLabel = num(b.pages || 0) + ' صفحة';
+    out.yearLabel = num(b.year || '');
+    out.stockLabel = b.stock > 0 ? (num(b.stock) + ' نسخة في المخزون') : 'غير متوفر';
     return out;
   }
   function localBooks(q) {
@@ -226,7 +226,7 @@
     },
     credits: function () { return delay(SEED.credits, 0); },
     money: money,
-    fa: fa,
+    num: num,
     slugify: slugify,
 
     /* ---------- cart ---------- */
@@ -263,7 +263,7 @@
       var cost = count === 0 ? 0 : (subtotal >= freeOver ? 0 : shipCost);
       return {
         count: count, subtotal: subtotal, shipping: cost, total: subtotal + cost,
-        subtotalLabel: money(subtotal), shippingLabel: cost === 0 ? 'رایگان' : money(cost),
+        subtotalLabel: money(subtotal), shippingLabel: cost === 0 ? 'مجاني' : money(cost),
         totalLabel: money(subtotal + cost), freeOverLabel: money(freeOver)
       };
     },
@@ -281,7 +281,7 @@
       };
       return remote('/orders', { method: 'POST', body: body }).then(function (saved) {
         var order = saved || {
-          code: 'NV-1403-' + Math.floor(1050 + Math.random() * 900),
+          code: 'NV-2026-' + Math.floor(1050 + Math.random() * 900),
           createdAt: new Date().toISOString(),
           customer: body.customer, note: body.note,
           items: body.items, shipping: body.shipping, total: body.total,
@@ -374,7 +374,7 @@
           var match = SEED.users.filter(function (u) {
             return u.email.toLowerCase() === String(email || '').trim().toLowerCase() && u.password === password;
           })[0];
-          if (!match) return { ok: false, error: 'ایمیل یا گذرواژه درست نیست.' };
+          if (!match) return { ok: false, error: 'البريد الإلكتروني أو كلمة المرور غير صحيحة.' };
           var user = { id: match.id, name: match.name, email: match.email, role: match.role };
           write(LS.session, { token: 'local-' + match.id, user: user });
           return { ok: true, user: user };

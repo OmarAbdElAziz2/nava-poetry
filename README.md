@@ -1,7 +1,13 @@
-# NAVA — نشر نوا
+# NAVA — دار نوا للنشر
 
-Persian poetry publisher and bookshop. A full front end (RTL, Persian) plus a real
-Node.js + Express + Mongoose backend in `server/`.
+An Arabic-language publisher and bookshop for Persian poetry and literature. A full
+RTL front end in Modern Standard Arabic plus a real Node.js + Express + Mongoose
+backend in `server/`.
+
+All site copy — navigation, headings, buttons, forms, validation, cart, checkout,
+admin and the seeded catalogue — is Arabic. The books are Persian literature, and
+the verse shown on the site is presented in Arabic translation, labelled «ترجمة» on
+each card.
 
 **Live demo:** https://omarabdelaziz2.github.io/nava-poetry/
 
@@ -22,13 +28,13 @@ Node.js + Express + Mongoose backend in `server/`.
 
 The admin dashboard lives at `/admin.html`:
 
-- **سفارش‌ها** — every order placed through the checkout, with customer details,
+- **الطلبات** — every order placed through the checkout, with customer details,
   items, totals, payment method and a status control.
-- **کتاب‌ها / شاعران / دسته‌بندی اشعار / اشعار** — full create, edit and delete over the
+- **الكتب / الشعراء / أقسام الشعر / الأبيات** — full create, edit and delete over the
   content the site is built from, with field validation and a confirmation before
   anything is deleted. A new book goes to the front of the newest-books row and the
   public pages show it on their next load.
-- **تنظیمات سایت** — name, tagline, hero copy, address, phone, email, opening hours,
+- **إعدادات الموقع** — name, tagline, hero copy, address, phone, email, opening hours,
   shipping cost and the free-shipping threshold. Saving re-renders the site chrome
   immediately, and there is a "restore the original data" action.
 
@@ -49,12 +55,12 @@ On the static demo those changes persist in the browser's `localStorage` under
 
 ## What is seeded
 
-- **9 poets** — حافظ، سعدی، مولانا، خیام، عطار، نظامی، رودکی، جامی، شمس (with portraits)
-- **12 books** — دیوان حافظ، گلستان سعدی، مثنوی معنوی، رباعیات خیام، منطق‌الطیر،
-  خمسهٔ نظامی، بهارستان جامی، غزلیات سعدی، تذکرةالاولیا، دیوان رودکی، لیلی و مجنون،
-  گزیدهٔ غزل معاصر — each with price in Toman, rating, review count, pages, binding,
+- **9 poets** — حافظ، سعدي، الرومي، الخيام، العطار، نظامي، رودكي، الجامي، شمس (with portraits)
+- **12 books** — ديوان حافظ، كلستان سعدي، المثنوي المعنوي، رباعيات الخيام، منطق الطير،
+  خمسة نظامي، بهارستان الجامي، غزليات سعدي، تذكرة الأولياء، ديوان رودكي، ليلى والمجنون،
+  مختارات من الغزل المعاصر — each with price in Toman, rating, review count, pages, binding,
   stock, blurb and a cover photograph
-- **5 poem categories** and **38 poems** (غزل، رباعی، مثنوی، دوبیتی، قصیده)
+- **5 poem categories** and **38 poems** (الغزل، الرباعي، المثنوي، الدوبيت، القصيدة), in Arabic translation
 - **3 hero slides** and the site settings (contact, shipping, nav, socials)
 - **3 historical orders** so the admin dashboard is not empty on first open
 
@@ -129,7 +135,7 @@ there is one copy of the content.
 
 ## Credit
 
-Every page carries `طراحی و توسعه Omar Abdelaziz` in the footer, linking to
+Every page carries `تصميم وتطوير عمر عبدالعزيز` in the footer on its own line, linking to
 https://github.com/OmarAbdElAziz2 .
 
 ## Images

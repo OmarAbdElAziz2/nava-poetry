@@ -46,14 +46,14 @@
     }, 2600);
   }
   function stars(rating) {
-    var out = '<span class="stars" aria-label="امتیاز ' + rating + ' از ۵">';
+    var out = '<span class="stars" aria-label="التقييم ' + rating + ' من ٥">';
     for (var i = 1; i <= 5; i++) out += '<i class="' + (i <= Math.round(rating) ? 'on' : '') + '">' + ICONS.star + '</i>';
     return out + '</span>';
   }
   function cartCount() { return API.cartTotals().count; }
 
   /* One book-cover renderer for every page: real photograph underneath, the
-     title set in Nastaliq over a scrim, gold rule, author and the imprint. */
+     title set in an Arabic Naskh face over a scrim, gold rule, author, imprint. */
   function cover(book, extra) {
     return '<div class="cover ' + (extra || '') + '" style="background-image:url(\'' + book.image + '\')">' +
       '<span class="cover-spine"></span>' +
@@ -80,14 +80,14 @@
     var session = API.session();
     var account = session && session.user
       ? '<a class="login-btn logged" href="' + (session.user.role === 'admin' ? 'admin.html' : 'login.html') + '">' + icon('user') + '<span>' + esc(session.user.name.split(' ')[0]) + '</span></a>'
-      : '<a class="login-btn" href="login.html">ورود / ثبت‌نام</a>';
+      : '<a class="login-btn" href="login.html">دخول / تسجيل</a>';
     var count = cartCount();
 
     return '' +
       '<div class="topbar">' +
         '<div class="socials">' + socials + '</div>' +
         '<a class="wordmark" href="index.html">' + esc(settings.brand) + '</a>' +
-        '<div class="topbar-sub">' + esc(settings.brandFa) + ' · از سال ' + esc(settings.since) + '</div>' +
+        '<div class="topbar-sub">' + esc(settings.brandAr) + ' · منذ عام ' + esc(settings.since) + '</div>' +
       '</div>' +
       '<div class="header-main">' +
         '<div class="wrap header-row">' +
@@ -96,13 +96,13 @@
             '<span class="brand-tag">' + esc(settings.tagline) + '</span>' +
           '</a>' +
           '<form class="search" role="search" action="index.html" method="get">' +
-            '<span class="search-hint">جست‌وجو</span>' +
-            '<input type="search" name="q" placeholder="کتاب، شاعر یا غزل…" aria-label="جست‌وجو">' +
-            '<button type="submit" aria-label="جست‌وجو">' + icon('search') + '</button>' +
+            '<span class="search-hint">بحث</span>' +
+            '<input type="search" name="q" placeholder="كتاب أو شاعر أو غزل…" aria-label="بحث">' +
+            '<button type="submit" aria-label="بحث">' + icon('search') + '</button>' +
           '</form>' +
           '<div class="header-actions">' +
-            '<a class="cart-btn" href="cart.html" aria-label="سبد خرید">' + icon('bag') +
-              '<span class="cart-count' + (count ? '' : ' empty') + '">' + API.fa(count) + '</span>' +
+            '<a class="cart-btn" href="cart.html" aria-label="سلة الشراء">' + icon('bag') +
+              '<span class="cart-count' + (count ? '' : ' empty') + '">' + API.num(count) + '</span>' +
             '</a>' +
             account +
           '</div>' +
@@ -120,25 +120,25 @@
       '<div class="wrap footer-grid">' +
         '<div class="footer-brand">' +
           '<span class="brand-mark light">' + esc(settings.brand) + '</span>' +
-          '<p>از سال ' + esc(settings.since) + ' در تهران، کتاب‌های شعر و ادب پارسی را با تصحیح معتبر و چاپ تمیز منتشر می‌کنیم.</p>' +
+          '<p>منذ عام ' + esc(settings.since) + ' في طهران، ننشر كتب الشعر والأدب الفارسي بتصحيح معتمد وطباعة أنيقة.</p>' +
           '<div class="socials footer-socials">' + socials + '</div>' +
         '</div>' +
         '<div class="footer-col">' +
-          '<h4>فروشگاه</h4>' +
-          '<a href="index.html#books">جدیدترین کتاب‌ها</a>' +
-          '<a href="index.html#categories">دسته‌بندی اشعار</a>' +
-          '<a href="index.html#poems">جدیدترین اشعار</a>' +
-          '<a href="cart.html">سبد خرید</a>' +
+          '<h4>المتجر</h4>' +
+          '<a href="index.html#books">أحدث الكتب</a>' +
+          '<a href="index.html#categories">أقسام الشعر</a>' +
+          '<a href="index.html#poems">أحدث الأبيات</a>' +
+          '<a href="cart.html">سلة الشراء</a>' +
         '</div>' +
         '<div class="footer-col">' +
-          '<h4>نشر نوا</h4>' +
-          '<a href="index.html#poets">شاعران</a>' +
-          '<a href="login.html">حساب کاربری</a>' +
-          '<a href="admin.html">ورود مدیر</a>' +
-          '<a href="credits.html">منابع تصاویر</a>' +
+          '<h4>' + esc(settings.brandAr) + '</h4>' +
+          '<a href="index.html#poets">الشعراء</a>' +
+          '<a href="login.html">حساب المستخدم</a>' +
+          '<a href="admin.html">دخول المدير</a>' +
+          '<a href="credits.html">مصادر الصور</a>' +
         '</div>' +
         '<div class="footer-col contact">' +
-          '<h4>تماس</h4>' +
+          '<h4>اتصل بنا</h4>' +
           '<p>' + icon('pin') + '<span>' + esc(c.address) + '</span></p>' +
           '<p>' + icon('phone') + '<a href="tel:' + esc(c.phoneHref) + '" dir="ltr">' + esc(c.phone) + '</a></p>' +
           '<p>' + icon('mail') + '<a href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a></p>' +
@@ -147,10 +147,10 @@
       '</div>' +
       '<div class="wrap footer-bottom">' +
         '<div class="footer-bottom-row">' +
-          '<span>© ' + esc(settings.brandFa) + ' — تمام حقوق محفوظ است.</span>' +
+          '<span>© ' + esc(settings.brandAr) + ' — جميع الحقوق محفوظة.</span>' +
           '<span>' + esc(settings.shipping.note) + '</span>' +
         '</div>' +
-        '<div class="footer-credit">طراحی و توسعه <a href="https://github.com/OmarAbdElAziz2" target="_blank" rel="noopener">Omar Abdelaziz</a></div>' +
+        '<div class="footer-credit">تصميم وتطوير <a href="https://github.com/OmarAbdElAziz2" target="_blank" rel="noopener">عمر عبدالعزيز</a></div>' +
       '</div>';
   }
 
@@ -178,14 +178,14 @@
     var el = document.querySelector('.cart-count');
     if (el) {
       var n = cartCount();
-      el.textContent = API.fa(n);
+      el.textContent = API.num(n);
       el.classList.toggle('empty', n === 0);
     }
   });
 
   window.UI = {
     icon: icon, esc: esc, toast: toast, stars: stars, mount: mount, cover: cover,
-    fa: function (n) { return API.fa(n); },
+    num: function (n) { return API.num(n); },
     money: function (n) { return API.money(n); }
   };
 })();

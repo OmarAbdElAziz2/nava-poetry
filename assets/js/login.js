@@ -7,21 +7,21 @@
   function formMarkup() {
     return '' +
       '<div class="panel">' +
-        '<h2 style="margin:0 0 4px;font-size:19px;color:var(--purple)">ورود به حساب</h2>' +
-        '<p style="font-size:12px;color:var(--muted);margin:0 0 16px">برای پیگیری سفارش‌ها و ثبت آسان‌تر خرید وارد شوید.</p>' +
+        '<h2 style="margin:0 0 4px;font-size:19px;color:var(--purple)">تسجيل الدخول</h2>' +
+        '<p style="font-size:12px;color:var(--muted);margin:0 0 16px">سجّل الدخول لمتابعة طلباتك ولإتمام الشراء بسرعة.</p>' +
         '<div class="auth-tabs">' +
-          '<button data-tab="customer" class="' + (tab === 'customer' ? 'on' : '') + '">مشتری</button>' +
-          '<button data-tab="admin" class="' + (tab === 'admin' ? 'on' : '') + '">مدیر فروشگاه</button>' +
+          '<button data-tab="customer" class="' + (tab === 'customer' ? 'on' : '') + '">عميل</button>' +
+          '<button data-tab="admin" class="' + (tab === 'admin' ? 'on' : '') + '">مدير المتجر</button>' +
         '</div>' +
         '<form id="login-form" novalidate>' +
           '<p class="err" id="err" hidden></p>' +
-          '<div class="field"><label for="email">ایمیل</label><input id="email" type="email" dir="ltr" required placeholder="you@example.com"></div>' +
-          '<div class="field"><label for="pass">گذرواژه</label><input id="pass" type="password" dir="ltr" required placeholder="••••••••"></div>' +
-          '<button class="btn wide" type="submit">ورود</button>' +
+          '<div class="field"><label for="email">البريد الإلكتروني</label><input id="email" type="email" dir="ltr" required placeholder="you@example.com"></div>' +
+          '<div class="field"><label for="pass">كلمة المرور</label><input id="pass" type="password" dir="ltr" required placeholder="••••••••"></div>' +
+          '<button class="btn wide" type="submit">دخول</button>' +
         '</form>' +
         (tab === 'admin'
-          ? '<div class="hint-box">حساب مدیر نمونه:<br><code>admin@nava-pub.ir</code> / <code>Nava@1403</code></div>'
-          : '<div class="hint-box">حساب مشتری نمونه:<br><code>demo@nava-pub.ir</code> / <code>Demo@1403</code></div>') +
+          ? '<div class="hint-box">حساب المدير التجريبي:<br><code>admin@nava-pub.ir</code> / <code>Nava@1403</code></div>'
+          : '<div class="hint-box">حساب العميل التجريبي:<br><code>demo@nava-pub.ir</code> / <code>Demo@1403</code></div>') +
       '</div>';
   }
 
@@ -34,8 +34,8 @@
           '<div style="font-size:11.5px;color:var(--muted)" dir="ltr">' + UI.esc(user.email) + '</div></div>' +
         '</div>' +
         (user.role === 'admin'
-          ? '<a class="btn wide" href="admin.html">رفتن به پنل مدیر</a>'
-          : '<h3 style="font-size:14px;color:var(--purple);margin:6px 0 8px">سفارش‌های من</h3><div id="my-orders"><div class="empty-state" style="padding:16px">در حال بارگذاری…</div></div>') +
+          ? '<a class="btn wide" href="admin.html">الذهاب إلى لوحة الإدارة</a>'
+          : '<h3 style="font-size:14px;color:var(--purple);margin:6px 0 8px">طلباتي</h3><div id="my-orders"><div class="empty-state" style="padding:16px">جارٍ التحميل…</div></div>') +
         '<button class="btn ghost wide" id="logout" style="margin-top:14px">خروج از حساب</button>' +
       '</div>';
   }
@@ -49,14 +49,14 @@
         API.logout();
         UI.mount('');
         render();
-        UI.toast('از حساب خارج شدید');
+        UI.toast('تم تسجيل الخروج');
       });
       if (session.user.role !== 'admin') {
         API.myOrders().then(function (orders) {
           var el = $('my-orders');
           if (!el) return;
           if (!orders.length) {
-            el.innerHTML = '<div class="empty-state" style="padding:16px">هنوز سفارشی ثبت نکرده‌اید.</div>';
+            el.innerHTML = '<div class="empty-state" style="padding:16px">لم تسجّل أي طلب بعد.</div>';
             return;
           }
           el.innerHTML = orders.map(function (o) {
@@ -84,7 +84,7 @@
       API.login(email, pass).then(function (res) {
         if (!res.ok) {
           err.hidden = false;
-          err.textContent = res.error || 'ورود ناموفق بود.';
+          err.textContent = res.error || 'تعذّر تسجيل الدخول.';
           return;
         }
         if (res.user.role === 'admin') {
@@ -93,7 +93,7 @@
         }
         UI.mount('');
         render();
-        UI.toast('خوش آمدید، ' + res.user.name);
+        UI.toast('أهلاً بك، ' + res.user.name);
       });
     });
   }

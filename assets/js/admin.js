@@ -6,76 +6,76 @@
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  var STATUS = { pending: 'در انتظار تأیید', shipped: 'ارسال شده', delivered: 'تحویل شده', canceled: 'لغو شده' };
+  var STATUS = { pending: 'بانتظار التأكيد', shipped: 'تم الإرسال', delivered: 'تم التسليم', canceled: 'ملغى' };
   var state = { tab: 'orders', filter: 'all', editing: null, deleting: null };
 
   var SCHEMAS = {
     books: {
-      title: 'کتاب‌ها', addLabel: 'افزودن کتاب', idField: 'slug',
+      title: 'الكتب', addLabel: 'إضافة كتاب', idField: 'slug',
       columns: [
-        { l: 'عنوان', fn: function (b) { return b.title; } },
-        { l: 'شاعر', fn: function (b) { var p = poetName(b.poetSlug); return p; } },
-        { l: 'قیمت', fn: function (b) { return API.money(b.price); } },
-        { l: 'موجودی', fn: function (b) { return API.fa(b.stock || 0) + ' نسخه'; } }
+        { l: 'العنوان', fn: function (b) { return b.title; } },
+        { l: 'الشاعر', fn: function (b) { var p = poetName(b.poetSlug); return p; } },
+        { l: 'السعر', fn: function (b) { return API.money(b.price); } },
+        { l: 'المخزون', fn: function (b) { return API.num(b.stock || 0) + ' نسخة'; } }
       ],
       fields: [
-        { k: 'title', l: 'عنوان کتاب', type: 'text', req: true },
-        { k: 'poetSlug', l: 'شاعر', type: 'select', req: true, options: function () { return API.raw('poets').map(function (p) { return { v: p.slug, l: p.name }; }); } },
-        { k: 'price', l: 'قیمت (تومان)', type: 'number', req: true, min: 1000 },
-        { k: 'oldPrice', l: 'قیمت پیش از تخفیف', type: 'number', min: 0 },
-        { k: 'pages', l: 'تعداد صفحه', type: 'number', min: 1 },
-        { k: 'year', l: 'سال چاپ', type: 'number', min: 1300 },
-        { k: 'binding', l: 'نوع جلد', type: 'select', options: function () { return [{ v: 'شمیز', l: 'شمیز' }, { v: 'گالینگور', l: 'گالینگور' }]; } },
-        { k: 'stock', l: 'موجودی', type: 'number', min: 0 },
-        { k: 'rating', l: 'امتیاز (۰ تا ۵)', type: 'number', min: 0, max: 5, step: '0.1' },
-        { k: 'reviews', l: 'تعداد نظر', type: 'number', min: 0 },
-        { k: 'badge', l: 'برچسب (مثلاً پرفروش)', type: 'text' },
-        { k: 'image', l: 'تصویر جلد', type: 'image' },
-        { k: 'blurb', l: 'توضیح', type: 'textarea', req: true }
+        { k: 'title', l: 'عنوان الكتاب', type: 'text', req: true },
+        { k: 'poetSlug', l: 'الشاعر', type: 'select', req: true, options: function () { return API.raw('poets').map(function (p) { return { v: p.slug, l: p.name }; }); } },
+        { k: 'price', l: 'السعر (تومان)', type: 'number', req: true, min: 1000 },
+        { k: 'oldPrice', l: 'السعر قبل الخصم', type: 'number', min: 0 },
+        { k: 'pages', l: 'عدد الصفحات', type: 'number', min: 1 },
+        { k: 'year', l: 'سنة الطبع', type: 'number', min: 1900 },
+        { k: 'binding', l: 'نوع التجليد', type: 'select', options: function () { return [{ v: 'غلاف عادي', l: 'غلاف عادي' }, { v: 'مقوى', l: 'مقوى' }]; } },
+        { k: 'stock', l: 'المخزون', type: 'number', min: 0 },
+        { k: 'rating', l: 'التقييم (٠ إلى ٥)', type: 'number', min: 0, max: 5, step: '0.1' },
+        { k: 'reviews', l: 'عدد المراجعات', type: 'number', min: 0 },
+        { k: 'badge', l: 'الشارة (مثلاً الأكثر مبيعاً)', type: 'text' },
+        { k: 'image', l: 'صورة الغلاف', type: 'image' },
+        { k: 'blurb', l: 'الوصف', type: 'textarea', req: true }
       ]
     },
     poets: {
-      title: 'شاعران', addLabel: 'افزودن شاعر', idField: 'slug',
+      title: 'الشعراء', addLabel: 'إضافة شاعر', idField: 'slug',
       columns: [
-        { l: 'نام', fn: function (p) { return p.name; } },
-        { l: 'نام کامل', fn: function (p) { return p.full; } },
-        { l: 'دوره', fn: function (p) { return p.era; } }
+        { l: 'الاسم', fn: function (p) { return p.name; } },
+        { l: 'الاسم الكامل', fn: function (p) { return p.full; } },
+        { l: 'الحقبة', fn: function (p) { return p.era; } }
       ],
       fields: [
-        { k: 'name', l: 'نام کوتاه', type: 'text', req: true },
-        { k: 'full', l: 'نام کامل', type: 'text', req: true },
-        { k: 'era', l: 'دوره', type: 'text' },
-        { k: 'years', l: 'سال‌ها', type: 'text' },
-        { k: 'note', l: 'لقب', type: 'text' },
-        { k: 'portrait', l: 'تصویر', type: 'image' }
+        { k: 'name', l: 'الاسم المختصر', type: 'text', req: true },
+        { k: 'full', l: 'الاسم الكامل', type: 'text', req: true },
+        { k: 'era', l: 'الحقبة', type: 'text' },
+        { k: 'years', l: 'السنوات', type: 'text' },
+        { k: 'note', l: 'اللقب', type: 'text' },
+        { k: 'portrait', l: 'الصورة', type: 'image' }
       ]
     },
     poemCategories: {
-      title: 'دسته‌بندی اشعار', addLabel: 'افزودن دسته', idField: 'slug',
+      title: 'أقسام الشعر', addLabel: 'إضافة قسم', idField: 'slug',
       columns: [
-        { l: 'نام', fn: function (c) { return c.name; } },
-        { l: 'ترتیب', fn: function (c) { return API.fa(c.order || 0); } },
-        { l: 'توضیح', fn: function (c) { return c.desc || '—'; } }
+        { l: 'الاسم', fn: function (c) { return c.name; } },
+        { l: 'الترتيب', fn: function (c) { return API.num(c.order || 0); } },
+        { l: 'الوصف', fn: function (c) { return c.desc || '—'; } }
       ],
       fields: [
-        { k: 'name', l: 'نام دسته', type: 'text', req: true },
-        { k: 'order', l: 'ترتیب نمایش', type: 'number', min: 1 },
-        { k: 'desc', l: 'توضیح کوتاه', type: 'textarea' }
+        { k: 'name', l: 'اسم القسم', type: 'text', req: true },
+        { k: 'order', l: 'ترتيب العرض', type: 'number', min: 1 },
+        { k: 'desc', l: 'وصف قصير', type: 'textarea' }
       ]
     },
     poems: {
-      title: 'اشعار', addLabel: 'افزودن شعر', idField: 'id',
+      title: 'الأبيات', addLabel: 'إضافة بيت', idField: 'id',
       columns: [
-        { l: 'مصراع اول', fn: function (p) { return (p.lines && p.lines[0]) || '—'; } },
-        { l: 'شاعر', fn: function (p) { return poetName(p.poet); } },
-        { l: 'دسته', fn: function (p) { return catName(p.cat); } }
+        { l: 'الشطر الأول', fn: function (p) { return (p.lines && p.lines[0]) || '—'; } },
+        { l: 'الشاعر', fn: function (p) { return poetName(p.poet); } },
+        { l: 'القسم', fn: function (p) { return catName(p.cat); } }
       ],
       fields: [
-        { k: 'lines', l: 'مصراع‌ها (هر خط یک مصراع)', type: 'lines', req: true },
-        { k: 'poet', l: 'شاعر', type: 'select', req: true, options: function () { return API.raw('poets').map(function (p) { return { v: p.slug, l: p.name }; }); } },
-        { k: 'cat', l: 'دسته', type: 'select', req: true, options: function () { return API.raw('poemCategories').map(function (c) { return { v: c.slug, l: c.name }; }); } },
-        { k: 'date', l: 'تاریخ (۱۴۰۳-۰۹-۱۲)', type: 'text', req: true },
-        { k: 'likes', l: 'تعداد پسند', type: 'number', min: 0 }
+        { k: 'lines', l: 'الأشطر (كل سطر شطر)', type: 'lines', req: true },
+        { k: 'poet', l: 'الشاعر', type: 'select', req: true, options: function () { return API.raw('poets').map(function (p) { return { v: p.slug, l: p.name }; }); } },
+        { k: 'cat', l: 'القسم', type: 'select', req: true, options: function () { return API.raw('poemCategories').map(function (c) { return { v: c.slug, l: c.name }; }); } },
+        { k: 'date', l: 'التاريخ (2024-12-12)', type: 'text', req: true },
+        { k: 'likes', l: 'عدد الإعجابات', type: 'number', min: 0 }
       ]
     }
   };
@@ -103,23 +103,23 @@
   function loginMarkup() {
     return '' +
       '<div class="admin-login panel">' +
-        '<h1 style="font-size:19px;margin:0 0 4px;color:var(--purple)">پنل مدیر نشر نوا</h1>' +
-        '<p style="font-size:12px;color:var(--muted);margin:0 0 16px">برای مدیریت سفارش‌ها و محتوای سایت وارد شوید.</p>' +
+        '<h1 style="font-size:19px;margin:0 0 4px;color:var(--purple)">لوحة إدارة دار نوا</h1>' +
+        '<p style="font-size:12px;color:var(--muted);margin:0 0 16px">سجّل الدخول لإدارة الطلبات ومحتوى الموقع.</p>' +
         '<form id="admin-login" novalidate>' +
           '<p class="err" id="err" hidden></p>' +
-          '<div class="field"><label for="email">ایمیل مدیر</label><input id="email" type="email" dir="ltr" required value="admin@nava-pub.ir"></div>' +
-          '<div class="field"><label for="pass">گذرواژه</label><input id="pass" type="password" dir="ltr" required></div>' +
-          '<button class="btn wide" type="submit">ورود به پنل</button>' +
+          '<div class="field"><label for="email">بريد المدير</label><input id="email" type="email" dir="ltr" required value="admin@nava-pub.ir"></div>' +
+          '<div class="field"><label for="pass">كلمة المرور</label><input id="pass" type="password" dir="ltr" required></div>' +
+          '<button class="btn wide" type="submit">دخول اللوحة</button>' +
         '</form>' +
-        '<div class="hint-box">حساب مدیر نمونه:<br><code>admin@nava-pub.ir</code> / <code>Nava@1403</code></div>' +
+        '<div class="hint-box">حساب المدير التجريبي:<br><code>admin@nava-pub.ir</code> / <code>Nava@1403</code></div>' +
       '</div>';
   }
   function bindLogin() {
     $('admin-login').addEventListener('submit', function (e) {
       e.preventDefault();
       API.login($('email').value.trim(), $('pass').value).then(function (res) {
-        if (!res.ok) { $('err').hidden = false; $('err').textContent = res.error || 'ورود ناموفق بود.'; return; }
-        if (res.user.role !== 'admin') { $('err').hidden = false; $('err').textContent = 'این حساب دسترسی مدیر ندارد.'; return; }
+        if (!res.ok) { $('err').hidden = false; $('err').textContent = res.error || 'تعذّر تسجيل الدخول.'; return; }
+        if (res.user.role !== 'admin') { $('err').hidden = false; $('err').textContent = 'هذا الحساب لا يملك صلاحية الإدارة.'; return; }
         UI.mount('');
         render();
       });
@@ -129,12 +129,12 @@
   /* ---------- shell ---------- */
   function tabs() {
     var items = [
-      { k: 'orders', l: 'سفارش‌ها' },
-      { k: 'books', l: 'کتاب‌ها' },
-      { k: 'poets', l: 'شاعران' },
-      { k: 'poemCategories', l: 'دسته‌بندی اشعار' },
-      { k: 'poems', l: 'اشعار' },
-      { k: 'settings', l: 'تنظیمات سایت' }
+      { k: 'orders', l: 'الطلبات' },
+      { k: 'books', l: 'الكتب' },
+      { k: 'poets', l: 'الشعراء' },
+      { k: 'poemCategories', l: 'أقسام الشعر' },
+      { k: 'poems', l: 'الأبيات' },
+      { k: 'settings', l: 'إعدادات الموقع' }
     ];
     return '<div class="admin-tabs">' + items.map(function (i) {
       return '<button data-tab="' + i.k + '" class="' + (state.tab === i.k ? 'on' : '') + '">' + i.l + '</button>';
@@ -153,33 +153,33 @@
     var shown = state.filter === 'all' ? orders : orders.filter(function (o) { return o.status === state.filter; });
     return '' +
       '<div class="stats">' +
-        '<div class="stat"><b>' + API.fa(orders.length) + '</b><span>کل سفارش‌ها</span></div>' +
-        '<div class="stat"><b>' + API.money(revenue) + '</b><span>مجموع فروش</span></div>' +
-        '<div class="stat"><b>' + API.fa(pending) + '</b><span>در انتظار تأیید</span></div>' +
-        '<div class="stat"><b>' + API.fa(orders.filter(function (o) { return o.status === 'delivered'; }).length) + '</b><span>تحویل شده</span></div>' +
+        '<div class="stat"><b>' + API.num(orders.length) + '</b><span>كل الطلبات</span></div>' +
+        '<div class="stat"><b>' + API.money(revenue) + '</b><span>إجمالي المبيعات</span></div>' +
+        '<div class="stat"><b>' + API.num(pending) + '</b><span>بانتظار التأكيد</span></div>' +
+        '<div class="stat"><b>' + API.num(orders.filter(function (o) { return o.status === 'delivered'; }).length) + '</b><span>تم التسليم</span></div>' +
       '</div>' +
       '<div class="panel">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap">' +
-          '<h2 style="font-size:15px;margin:0;color:var(--purple)">فهرست سفارش‌ها</h2>' +
+          '<h2 style="font-size:15px;margin:0;color:var(--purple)">قائمة الطلبات</h2>' +
           '<select class="mini-select" id="filter" style="padding:6px 10px;font-size:12px">' +
-            '<option value="all"' + (state.filter === 'all' ? ' selected' : '') + '>همهٔ وضعیت‌ها</option>' +
+            '<option value="all"' + (state.filter === 'all' ? ' selected' : '') + '>كل الحالات</option>' +
             Object.keys(STATUS).map(function (k) {
               return '<option value="' + k + '"' + (state.filter === k ? ' selected' : '') + '>' + STATUS[k] + '</option>';
             }).join('') +
           '</select>' +
         '</div>' +
         (shown.length ? '<div class="table-wrap"><table class="admin">' +
-          '<thead><tr><th>کد</th><th>تاریخ</th><th>مشتری</th><th>اقلام</th><th>مبلغ</th><th>پرداخت</th><th>وضعیت</th></tr></thead>' +
+          '<thead><tr><th>الرمز</th><th>التاريخ</th><th>العميل</th><th>العناصر</th><th>المبلغ</th><th>الدفع</th><th>الحالة</th></tr></thead>' +
           '<tbody>' + shown.map(function (o) {
             var d = new Date(o.createdAt);
-            var date = isNaN(d) ? '' : d.toLocaleDateString('fa-IR', { year: 'numeric', month: '2-digit', day: '2-digit' });
+            var date = isNaN(d) ? '' : d.toLocaleDateString('ar-EG', { year: 'numeric', month: '2-digit', day: '2-digit' });
             return '<tr>' +
               '<td style="font-family:ui-monospace,monospace;font-size:11px" dir="ltr">' + UI.esc(o.code) + '</td>' +
               '<td style="white-space:nowrap">' + UI.esc(date) + '</td>' +
               '<td><b style="font-size:12px">' + UI.esc(o.customer.name) + '</b><br>' +
                 '<span style="font-size:11px;color:var(--muted)" dir="ltr">' + UI.esc(o.customer.phone) + '</span><br>' +
                 '<span style="font-size:11px;color:var(--muted)">' + UI.esc(o.customer.city) + ' — ' + UI.esc(o.customer.address) + '</span></td>' +
-              '<td class="order-items">' + o.items.map(function (i) { return UI.esc(i.title) + ' × ' + API.fa(i.qty); }).join('<br>') + '</td>' +
+              '<td class="order-items">' + o.items.map(function (i) { return UI.esc(i.title) + ' × ' + API.num(i.qty); }).join('<br>') + '</td>' +
               '<td style="white-space:nowrap;font-weight:700">' + API.money(o.total) + '</td>' +
               '<td style="white-space:nowrap;font-size:11px">' + UI.esc(o.payment) + '<br><span style="color:var(--muted)">' + UI.esc(o.delivery) + '</span></td>' +
               '<td><span class="status-pill status-' + UI.esc(o.status) + '">' + (STATUS[o.status] || o.status) + '</span><br>' +
@@ -190,7 +190,7 @@
                 '</select></td>' +
             '</tr>';
           }).join('') + '</tbody></table></div>'
-          : '<div class="empty-state">سفارشی با این وضعیت نیست.</div>') +
+          : '<div class="empty-state">لا يوجد طلب بهذه الحالة.</div>') +
       '</div>';
   }
   function bindOrders() {
@@ -198,7 +198,7 @@
     document.querySelectorAll('[data-status]').forEach(function (sel) {
       sel.addEventListener('change', function () {
         API.setOrderStatus(sel.getAttribute('data-status'), sel.value).then(function () {
-          UI.toast('وضعیت سفارش به‌روز شد');
+          UI.toast('تم تحديث حالة الطلب');
           render();
         });
       });
@@ -212,20 +212,20 @@
     return '' +
       '<div class="panel">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap">' +
-          '<h2 style="font-size:15px;margin:0;color:var(--purple)">' + schema.title + ' <span style="color:var(--muted);font-weight:400;font-size:12px">(' + API.fa(rows.length) + ')</span></h2>' +
+          '<h2 style="font-size:15px;margin:0;color:var(--purple)">' + schema.title + ' <span style="color:var(--muted);font-weight:400;font-size:12px">(' + API.num(rows.length) + ')</span></h2>' +
           '<button class="btn" id="add-entity">' + schema.addLabel + '</button>' +
         '</div>' +
         (rows.length ? '<div class="table-wrap"><table class="admin">' +
-          '<thead><tr>' + schema.columns.map(function (c) { return '<th>' + c.l + '</th>'; }).join('') + '<th>عملیات</th></tr></thead>' +
+          '<thead><tr>' + schema.columns.map(function (c) { return '<th>' + c.l + '</th>'; }).join('') + '<th>إجراءات</th></tr></thead>' +
           '<tbody>' + rows.map(function (row, idx) {
             return '<tr>' +
               schema.columns.map(function (c) { return '<td>' + UI.esc(c.fn(row) || '') + '</td>'; }).join('') +
               '<td style="white-space:nowrap">' +
-                '<button class="mini-btn" data-edit="' + idx + '">ویرایش</button>' +
+                '<button class="mini-btn" data-edit="' + idx + '">تعديل</button>' +
                 '<button class="mini-btn danger" data-del="' + idx + '">حذف</button>' +
               '</td></tr>';
           }).join('') + '</tbody></table></div>'
-          : '<div class="empty-state">هنوز موردی ثبت نشده است. با دکمهٔ بالا اضافه کنید.</div>') +
+          : '<div class="empty-state">لم يُضف أي عنصر بعد. استخدم الزر أعلاه.</div>') +
       '</div>';
   }
   function bindCrud(entity) {
@@ -248,7 +248,7 @@
     overlay.className = 'modal-backdrop';
     overlay.innerHTML = '' +
       '<div class="modal panel" role="dialog" aria-modal="true">' +
-        '<h3>' + (isNew ? schema.addLabel : 'ویرایش ' + (data.title || data.name || '')) + '</h3>' +
+        '<h3>' + (isNew ? schema.addLabel : 'تعديل ' + (data.title || data.name || '')) + '</h3>' +
         '<p class="err" id="form-err" hidden></p>' +
         '<form id="entity-form" novalidate>' +
           schema.fields.map(function (f) {
@@ -280,8 +280,8 @@
               (f.req ? ' required' : '') + ' value="' + UI.esc(val) + '"></div>';
           }).join('') +
           '<div style="display:flex;gap:10px;margin-top:8px">' +
-            '<button class="btn" type="submit">ذخیره</button>' +
-            '<button class="btn ghost" type="button" id="form-cancel">انصراف</button>' +
+            '<button class="btn" type="submit">حفظ</button>' +
+            '<button class="btn ghost" type="button" id="form-cancel">إلغاء</button>' +
           '</div>' +
         '</form>' +
       '</div>';
@@ -311,9 +311,9 @@
             return;
           }
           var n = Number(raw);
-          if (isNaN(n)) { problems.push(f.l + ' (عدد نیست)'); return; }
-          if (f.min != null && n < f.min) problems.push(f.l + ' (کمتر از حد مجاز)');
-          if (f.max != null && n > f.max) problems.push(f.l + ' (بیشتر از حد مجاز)');
+          if (isNaN(n)) { problems.push(f.l + ' (ليس رقماً)'); return; }
+          if (f.min != null && n < f.min) problems.push(f.l + ' (أقل من الحد الأدنى)');
+          if (f.max != null && n > f.max) problems.push(f.l + ' (أكثر من الحد الأقصى)');
           out[f.k] = n;
           return;
         }
@@ -322,13 +322,13 @@
       });
       if (problems.length) {
         err.hidden = false;
-        err.textContent = 'این فیلدها را درست کنید: ' + problems.join('، ');
+        err.textContent = 'صحّح هذه الحقول: ' + problems.join('، ');
         return;
       }
       if (!out[schema.idField]) out[schema.idField] = API.slugify(out.title || out.name || out.lines && out.lines[0]);
       API.saveEntity(entity, out).then(function () {
         overlay.remove();
-        UI.toast(isNew ? 'مورد جدید ذخیره شد' : 'تغییرات ذخیره شد');
+        UI.toast(isNew ? 'حُفظ العنصر الجديد' : 'حُفظت التعديلات');
         render();
       });
     });
@@ -342,10 +342,10 @@
     overlay.innerHTML = '' +
       '<div class="modal panel confirm" role="alertdialog" aria-modal="true">' +
         '<h3>حذف ' + UI.esc(label) + '</h3>' +
-        '<p style="font-size:12.5px;color:var(--muted);margin:0 0 16px">این مورد برای همیشه از سایت حذف می‌شود. مطمئن هستید؟</p>' +
+        '<p style="font-size:12.5px;color:var(--muted);margin:0 0 16px">سيُحذف هذا العنصر من الموقع نهائياً. هل أنت متأكد؟</p>' +
         '<div style="display:flex;gap:10px">' +
-          '<button class="btn danger" id="do-del">بله، حذف کن</button>' +
-          '<button class="btn ghost" id="cancel-del">انصراف</button>' +
+          '<button class="btn danger" id="do-del">نعم، احذفه</button>' +
+          '<button class="btn ghost" id="cancel-del">إلغاء</button>' +
         '</div>' +
       '</div>';
     document.body.appendChild(overlay);
@@ -354,7 +354,7 @@
     overlay.querySelector('#do-del').addEventListener('click', function () {
       API.deleteEntity(entity, record[schema.idField]).then(function () {
         overlay.remove();
-        UI.toast('مورد حذف شد');
+        UI.toast('حُذف العنصر');
         render();
       });
     });
@@ -362,24 +362,24 @@
 
   /* ---------- settings ---------- */
   var SETTING_FIELDS = [
-    { k: 'brand', l: 'نام لاتین (نشان)', req: true },
-    { k: 'brandFa', l: 'نام فارسی', req: true },
-    { k: 'tagline', l: 'شعار کوتاه', req: true },
-    { k: 'since', l: 'سال آغاز فعالیت', req: true },
-    { k: 'hero.titleTop', l: 'تیتر اصلی — خط اول', req: true },
-    { k: 'hero.titleBottom', l: 'تیتر اصلی — خط دوم', req: true },
-    { k: 'hero.lead', l: 'متن زیر تیتر', req: true, type: 'textarea' },
-    { k: 'contact.address', l: 'نشانی', req: true, type: 'textarea' },
-    { k: 'contact.phone', l: 'تلفن', req: true },
-    { k: 'contact.phoneHref', l: 'تلفن برای تماس (لاتین)', req: true },
-    { k: 'contact.email', l: 'ایمیل', req: true },
-    { k: 'contact.hours', l: 'ساعت کاری', req: true },
-    { k: 'shipping.cost', l: 'هزینهٔ ارسال (تومان)', req: true, type: 'number', min: 0 },
-    { k: 'shipping.freeOver', l: 'ارسال رایگان از (تومان)', req: true, type: 'number', min: 0 },
-    { k: 'shipping.note', l: 'یادداشت ارسال', req: true }
+    { k: 'brand', l: 'الاسم اللاتيني (الشعار)', req: true },
+    { k: 'brandAr', l: 'الاسم العربي', req: true },
+    { k: 'tagline', l: 'العبارة التعريفية', req: true },
+    { k: 'since', l: 'سنة التأسيس', req: true },
+    { k: 'hero.titleTop', l: 'العنوان الرئيسي — السطر الأول', req: true },
+    { k: 'hero.titleBottom', l: 'العنوان الرئيسي — السطر الثاني', req: true },
+    { k: 'hero.lead', l: 'النص تحت العنوان', req: true, type: 'textarea' },
+    { k: 'contact.address', l: 'العنوان', req: true, type: 'textarea' },
+    { k: 'contact.phone', l: 'الهاتف', req: true },
+    { k: 'contact.phoneHref', l: 'الهاتف للاتصال (أرقام لاتينية)', req: true },
+    { k: 'contact.email', l: 'البريد الإلكتروني', req: true },
+    { k: 'contact.hours', l: 'ساعات العمل', req: true },
+    { k: 'shipping.cost', l: 'كلفة التوصيل (تومان)', req: true, type: 'number', min: 0 },
+    { k: 'shipping.freeOver', l: 'توصيل مجاني فوق (تومان)', req: true, type: 'number', min: 0 },
+    { k: 'shipping.note', l: 'ملاحظة التوصيل', req: true }
   ];
   function settingsView(settings) {
-    return '<div class="panel"><h2 style="font-size:15px;margin:0 0 14px;color:var(--purple)">تنظیمات سایت</h2>' +
+    return '<div class="panel"><h2 style="font-size:15px;margin:0 0 14px;color:var(--purple)">إعدادات الموقع</h2>' +
       '<form id="settings-form"><div class="grid-2">' +
       SETTING_FIELDS.map(function (f) {
         var val = getPath(settings, f.k);
@@ -390,8 +390,8 @@
           (f.req ? ' required' : '') + ' value="' + UI.esc(val == null ? '' : val) + '"></div>';
       }).join('') +
       '</div><div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">' +
-        '<button class="btn" type="submit">ذخیرهٔ تنظیمات</button>' +
-        '<button class="btn ghost" type="button" id="reset-content">بازگردانی داده‌های اولیه</button>' +
+        '<button class="btn" type="submit">حفظ الإعدادات</button>' +
+        '<button class="btn ghost" type="button" id="reset-content">استعادة البيانات الأصلية</button>' +
       '</div><p class="err" id="set-err" hidden></p></form></div>';
   }
   function bindSettings(settings) {
@@ -411,7 +411,7 @@
           setPath(patch, f.k, String(raw).trim());
         }
       });
-      if (problems.length) { err.hidden = false; err.textContent = 'این فیلدها را درست کنید: ' + problems.join('، '); return; }
+      if (problems.length) { err.hidden = false; err.textContent = 'صحّح هذه الحقول: ' + problems.join('، '); return; }
       err.hidden = true;
       var merged = Object.assign({}, settings);
       SETTING_FIELDS.forEach(function (f) {
@@ -420,15 +420,15 @@
       });
       API.saveSettings(merged).then(function () {
         UI.mount('');
-        UI.toast('تنظیمات ذخیره شد');
+        UI.toast('حُفظت الإعدادات');
         render();
       });
     });
     $('reset-content').addEventListener('click', function () {
-      if (!window.confirm('همهٔ تغییرات محتوا به حالت اولیه برمی‌گردد. ادامه می‌دهید؟')) return;
+      if (!window.confirm('ستعود كل تغييرات المحتوى إلى حالتها الأولى. هل تريد المتابعة؟')) return;
       API.resetContent().then(function () {
         UI.mount('');
-        UI.toast('داده‌های اولیه بازگردانده شد');
+        UI.toast('أُعيدت البيانات الأصلية');
         render();
       });
     });
@@ -460,12 +460,12 @@
   }
   function shellHead(session) {
     return '<div class="admin-top">' +
-      '<div><h1 style="font-size:21px;margin:0;color:var(--purple)">پنل مدیریت نشر نوا</h1>' +
-      '<p style="font-size:12px;color:var(--muted);margin:2px 0 0">خوش آمدید، ' + UI.esc(session.user.name) + ' — داده‌ها از ' +
-        (window.NAVA_CONFIG && window.NAVA_CONFIG.API_BASE ? 'API زندهٔ نوا' : 'حافظهٔ همین مرورگر (نسخهٔ نمایشی)') + '</p></div>' +
+      '<div><h1 style="font-size:21px;margin:0;color:var(--purple)">لوحة إدارة دار نوا</h1>' +
+      '<p style="font-size:12px;color:var(--muted);margin:2px 0 0">أهلاً بك، ' + UI.esc(session.user.name) + ' — البيانات من ' +
+        (window.NAVA_CONFIG && window.NAVA_CONFIG.API_BASE ? 'واجهة نوا الحيّة' : 'ذاكرة هذا المتصفح (نسخة عرض)') + '</p></div>' +
       '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">' +
-        '<a class="btn ghost" href="index.html">مشاهدهٔ سایت</a>' +
-        '<button class="btn ghost" id="refresh">به‌روزرسانی</button>' +
+        '<a class="btn ghost" href="index.html">عرض الموقع</a>' +
+        '<button class="btn ghost" id="refresh">تحديث</button>' +
         '<button class="btn ghost" id="logout">خروج</button>' +
       '</div></div>';
   }

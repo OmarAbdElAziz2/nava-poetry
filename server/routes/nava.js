@@ -28,7 +28,7 @@ const SEED = require('../data');
 
 const router = express.Router();
 
-const fa = (n) => String(n).replace(/[0-9]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
+const fa = (n) => String(n).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
 const money = (n) => fa(String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '٬')) + ' تومان';
 
 let poetIndex = null;
@@ -50,9 +50,9 @@ function enrich(book, poets) {
     ratingLabel: fa(Number(book.rating).toFixed(1)),
     reviewsLabel: fa(book.reviews),
     soldLabel: fa(book.sold),
-    pagesLabel: fa(book.pages) + ' صفحه',
+    pagesLabel: fa(book.pages) + ' صفحة',
     yearLabel: fa(book.year),
-    stockLabel: book.stock > 0 ? fa(book.stock) + ' نسخه در انبار' : 'ناموجود'
+    stockLabel: book.stock > 0 ? fa(book.stock) + ' نسخة في المخزون' : 'غير متوفر'
   });
 }
 
@@ -163,9 +163,9 @@ router.post('/orders', async (req, res) => {
     const body = req.body || {};
     const customer = body.customer || {};
     const items = Array.isArray(body.items) ? body.items : [];
-    if (!items.length) return res.status(400).json({ error: 'سبد خرید خالی است.' });
+    if (!items.length) return res.status(400).json({ error: 'سلة الشراء فارغة.' });
     if (!customer.name || !customer.phone || !customer.email || !customer.address) {
-      return res.status(400).json({ error: 'اطلاعات ارسال کامل نیست.' });
+      return res.status(400).json({ error: 'بيانات التوصيل غير مكتملة.' });
     }
     // Re-price from the catalogue so a tampered client cannot set its own totals.
     const books = await Book.find({ slug: { $in: items.map((i) => i.slug) } }).lean();
@@ -179,7 +179,7 @@ router.post('/orders', async (req, res) => {
     const subtotal = priced.reduce((s, i) => s + i.price * i.qty, 0);
     const shipping = subtotal >= 700000 ? 0 : 45000;
     const order = await Order.create({
-      code: 'NV-1403-' + Math.floor(1000 + Math.random() * 9000),
+      code: 'NV-2026-' + Math.floor(1000 + Math.random() * 9000),
       customer: {
         name: customer.name, phone: customer.phone, email: customer.email,
         city: customer.city || '', address: customer.address, postal: customer.postal || ''
@@ -187,14 +187,14 @@ router.post('/orders', async (req, res) => {
       items: priced,
       shipping,
       total: subtotal + shipping,
-      payment: body.payment || 'پرداخت در محل',
-      delivery: body.delivery || 'پست پیشتاز',
+      payment: body.payment || 'الدفع عند الاستلام',
+      delivery: body.delivery || 'بريد سريع',
       note: body.note || '',
       status: 'pending'
     });
     res.status(201).json(order.toObject());
   } catch (e) {
-    res.status(500).json({ error: 'ثبت سفارش انجام نشد.' });
+    res.status(500).json({ error: 'تعذّر تسجيل الطلب.' });
   }
 });
 
@@ -224,7 +224,7 @@ router.post('/auth/login', async (req, res) => {
     const { email, password } = req.body || {};
     const user = await User.findOne({ email: String(email || '').trim().toLowerCase() }).lean();
     if (!user || user.password !== password) {
-      return res.status(401).json({ error: 'ایمیل یا گذرواژه درست نیست.' });
+      return res.status(401).json({ error: 'البريد الإلكتروني أو كلمة المرور غير صحيحة.' });
     }
     const safe = { id: user._id.toString(), name: user.name, email: user.email, role: user.role };
     res.json({ token: sign(safe), user: safe });
