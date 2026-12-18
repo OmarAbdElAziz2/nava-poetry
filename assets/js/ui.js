@@ -92,6 +92,7 @@
       '<div class="header-main">' +
         '<div class="wrap header-row">' +
           '<a class="brand" href="index.html">' +
+            '<img class="brand-img" src="assets/brand/mark.svg" alt="" width="40" height="40" />' +
             '<span class="brand-mark">' + esc(settings.brand) + '</span>' +
             '<span class="brand-tag">' + esc(settings.tagline) + '</span>' +
           '</a>' +
@@ -119,6 +120,7 @@
     return '' +
       '<div class="wrap footer-grid">' +
         '<div class="footer-brand">' +
+          '<img class="brand-img brand-img--light" src="assets/brand/mark.svg" alt="" width="30" height="30" />' +
           '<span class="brand-mark light">' + esc(settings.brand) + '</span>' +
           '<p>منذ عام ' + esc(settings.since) + ' في طهران، ننشر كتب الشعر والأدب الفارسي بتصحيح معتمد وطباعة أنيقة.</p>' +
           '<div class="socials footer-socials">' + socials + '</div>' +
